@@ -1,0 +1,48 @@
+<form
+    [formGroup]="signinForm"
+    (ngSubmit)="onSubmit()"
+>
+    <h1>Sign In</h1>
+    <div class="input-field">
+        <input 
+            type="text"
+            placeholder="Enter your name"
+            formControlName="name"   
+        >
+        @if(name.touched && name.invalid) {
+            <div class="invalid-message">{{invalidNameMessage()}}</div>
+        }
+    </div>
+    <div class="input-field">
+        <input 
+            type="email"
+            placeholder="Enter your email"    
+            formControlName="email" 
+        >
+        @if(email.touched && email.invalid) {
+            <div class="invalid-message">{{invalidEmailMessage()}}</div>
+        }
+    </div>
+    <div class="input-field">
+        <input 
+            type="password"
+            placeholder="Enter your password"
+            formControlName="password"     
+        >
+        @if(password.touched && password.invalid) {
+            <div class="invalid-message">{{invalidPasswordMessage()}}</div>
+        }
+    </div>
+    <div class="input-field">
+        <input 
+            type="password"
+            placeholder="Repeat your password"
+            formControlName="confirmPassword"    
+        >
+        @if(confirmPassword.touched && (confirmPassword.invalid || signinForm.errors?.['passwordMismatch'])) {
+            <div class="invalid-message">{{invalidConfirmPasswordMessage()}}</div>
+        }
+    </div>
+    <button type="submit" [disabled]="!signinForm.valid">Sign In</button>
+    <a routerLink="/login">Already have an account?</a>
+</form>

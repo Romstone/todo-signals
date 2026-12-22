@@ -1,0 +1,66 @@
+form {
+  display: flex;
+  flex-direction: column;
+
+  width: 300px;
+  margin: 50px auto;
+  padding: 25px;
+
+  border: 1px solid #ccc;
+  border-radius: 8px;
+
+  background-color: white;
+
+  h1, a {
+    align-self: center;
+
+    padding: 10px;
+  }
+
+  .input-field {
+    margin-bottom: 15px;
+
+    input {
+      width: 100%;
+      padding: 10px;
+
+      border: 1px solid #ccc;
+      border-radius: 5px;
+
+      font-size: 16px;
+      box-sizing: border-box;
+
+      &:focus {
+        outline: none;
+        border-color: #555;
+      }
+    }
+  }
+
+  button {
+    width: 100%;
+    padding: 10px;
+
+    border: none;
+    border-radius: 5px;
+
+    background-color: #333;
+    color: white;
+
+    font-size: 16px;
+    cursor: pointer;
+
+    &:not(:disabled):hover {
+      background-color: #555;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .invalid-message {
+    color: red;
+    text-align: center;
+  }
+}

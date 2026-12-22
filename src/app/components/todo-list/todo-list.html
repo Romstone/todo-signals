@@ -1,0 +1,24 @@
+@if (
+  option() === 'All' ||
+  (option() === 'Completed' && isCompleted()) ||
+  (option() === 'Incompleted' && !isCompleted())
+) {
+  <div
+    class="container"
+    [ngClass]="isCompleted() ? 'completed' : ''"
+  >
+    <button type="button" (click)="onDeleteTodoListClick()">Delete List</button>
+    <h2>{{ todoList().name }}</h2>
+
+    <ol>
+      @for (todo of todoList().todos; track todo.id) {
+        <app-todo-item
+          [todo]="todo"
+          (isChecked)="onCheckboxClick($event)"
+        ></app-todo-item>
+      }
+    </ol>
+
+    <button (click)="onNewTodoClick()">New Todo</button>
+  </div>
+}

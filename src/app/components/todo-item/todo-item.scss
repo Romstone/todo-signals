@@ -1,0 +1,25 @@
+li {
+  margin-bottom: 10px;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  input {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  input:checked + p {
+    color: #888;
+    text-decoration: line-through;
+  }
+}

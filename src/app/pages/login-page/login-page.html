@@ -1,0 +1,28 @@
+<form
+    [formGroup]="loginForm"
+    (ngSubmit)="onSubmit()"
+>
+    <h1>Login</h1>
+    <div class="input-field">
+        <input 
+            type="email"
+            placeholder="Enter your email" 
+            formControlName="email"   
+        >
+        @if(email.touched && email.invalid) {
+            <div class="invalid-message">{{invalidEmailMessage()}}</div>
+        }
+    </div>
+    <div class="input-field">
+        <input 
+            type="password"
+            placeholder="Enter your password"    
+            formControlName="password"
+        >
+        @if(password.touched && password.invalid) {
+            <div class="invalid-message">{{invalidPasswordMessage()}}</div>
+        }
+    </div>
+    <button type="submit" [disabled]="loginForm.invalid">Login</button>
+    <a routerLink="/sign-in">Don't have an account?</a>
+</form>

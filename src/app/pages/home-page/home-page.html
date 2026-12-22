@@ -1,0 +1,42 @@
+<div>
+  <div class="navbar">
+    <div class="controls">
+      <input
+        type="text"
+        placeholder="Search lists..."
+        [(ngModel)]="search"
+      >
+
+      <select [(ngModel)]="selectedOption">
+        @for (option of options | keyvalue; track option.key) {
+          <option [value]="option.value">
+            {{ option.value }}
+          </option>
+        }
+      </select>
+
+      <button (click)="onAddTodoClick()">Add ToDo List</button>
+    </div>
+    
+    <div class="auth-controls">
+      @if (isLoggedIn()) {
+        <span>Hello, {{ currentUserName() }}!</span>
+        <button type="button" (click)="onAuthClick()">Logout</button>
+      } @else {
+        <button type="button" (click)="onAuthClick()">Login</button>
+      }
+    </div>
+  </div>
+
+  <div class="todo-lists">
+    @for (todoList of todoListsToShow(); track todoList.id) {
+      <app-todo-list
+        [todoList]="todoList"
+        [option]="selectedOption()"
+        (newTodo)="addNewTodo($event, todoList.id)"
+        (isChecked)="completeTodo(todoList.id, $event)"
+        (deleteList)="deleteTodoList(todoList.id)"
+      ></app-todo-list>
+    }
+  </div>
+</div>

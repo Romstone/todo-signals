@@ -1,0 +1,10 @@
+<li>
+    <div class="container">
+        <input 
+            type="checkbox"
+            [checked]="todo().isCompleted"
+            (click)="onCheckboxClick()"
+        >
+        <p>{{ todo().todo }}</p>
+    </div>
+</li>
