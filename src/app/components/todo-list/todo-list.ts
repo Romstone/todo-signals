@@ -1,17 +1,15 @@
-import { Component, computed, Input, input, output } from '@angular/core';
-import { Options, ToDo, ToDoList } from '../../models/todo.models';
+import { Component, computed, input, output } from '@angular/core';
+import { ToDoList } from '../../models/todo.models';
 import { TodoItem } from "../todo-item/todo-item";
-import { NgClass } from "@angular/common";
 
 @Component({
-  imports: [TodoItem, NgClass],
+  imports: [TodoItem],
   selector: 'app-todo-list',
   styleUrl: './todo-list.scss',
   templateUrl: './todo-list.html',
 })
 export class TodoList {
   todoList = input.required<ToDoList>();
-  option = input.required<Options>();
 
   newTodo = output<string>();
   isChecked = output<number>();

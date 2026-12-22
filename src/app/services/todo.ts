@@ -1,97 +1,144 @@
-import { HttpClient } from '@angular/common/http';
-import { inject, Service, signal } from '@angular/core';
-import { Auth } from './auth';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { effect, inject, Service, signal, untracked } from '@angular/core';
+import { AuthService } from './auth';
 import { environment } from '../../environments/environment';
 import { ToDoList } from '../models/todo.models';
-import { tap } from 'rxjs';
 
 @Service()
-export class Todo {
+export class TodoService {
   private http = inject(HttpClient);
-  private authService = inject(Auth);
+  private authService = inject(AuthService);
 
   private url = `${environment.backEndUrl}/TodoList`;
-  private id = 1;
+  private nextLocalId = 1;
 
-  todoLists = signal<ToDoList[]>([]);
+  private readonly todoListsSignal = signal<ToDoList[]>([]);
+  readonly todoLists = this.todoListsSignal.asReadonly();
 
-  private isLoggedIn(): boolean {
-    return Boolean(this.authService.getToken());
-  }
+  private readonly errorSignal = signal<string | null>(null);
+  readonly error = this.errorSignal.asReadonly();
 
-  private getHeaders() {
-    return { Authorization: `Bearer ${this.authService.getToken()}` };
+  constructor() {
+    effect(() => {
+      const isLoggedIn = this.authService.isLoggedIn();
+      untracked(() => (isLoggedIn ? this.loadTodos() : this.clearTodos()));
+    });
   }
 
   loadTodos(): void {
-    if (!this.isLoggedIn()) return;
+    if (!this.authService.isLoggedIn()) return;
 
-    this.http.get<ToDoList[]>(this.url, { headers: this.getHeaders() })
-      .pipe(
-        tap(todos => console.log(todos))
-      )
-      .subscribe(lists => this.todoLists.set(lists));
+    this.http.get<ToDoList[]>(this.url).subscribe({
+      next: (lists) => {
+        this.todoListsSignal.set(lists);
+        this.errorSignal.set(null);
+      },
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 404) {
+          this.todoListsSignal.set([]);
+          this.errorSignal.set(null);
+          return;
+        }
+        this.handleError('Could not load your lists.')(error);
+      },
+    });
   }
 
   addTodoList(name: string): void {
-    if (this.isLoggedIn()) {
-      this.http.post<boolean>(this.url, { name }, { headers: this.getHeaders() })
-        .subscribe(() => this.loadTodos());
-
+    if (this.authService.isLoggedIn()) {
+      this.http.post<boolean>(this.url, { name }).subscribe({
+        next: () => this.loadTodos(),
+        error: this.handleError('Could not add the list.'),
+      });
       return;
     }
 
-    this.todoLists.update(lists => [...lists, { id: this.id++, name, todos: [] }]);
+    this.todoListsSignal.update((lists) => [...lists, { id: this.nextLocalId++, name, todos: [] }]);
   }
 
   addTodo(todoListId: number, text: string): void {
-    if (this.isLoggedIn()) {
-      this.http.post<boolean>(`${this.url}/todo`, { todoListId, todo: text }, { headers: this.getHeaders() })
-        .subscribe(() => this.loadTodos());
-
+    if (this.authService.isLoggedIn()) {
+      this.http.post<boolean>(`${this.url}/todo`, { todoListId, todo: text }).subscribe({
+        next: () => this.loadTodos(),
+        error: this.handleError('Could not add the todo.'),
+      });
       return;
     }
 
-    this.todoLists.update(lists => lists.map(list =>
-      list.id === todoListId ? { ...list, todos: [ ...list.todos, { id: this.id++, todo: text, isCompleted: false } ] } : list
-    ));
+    this.todoListsSignal.update((lists) =>
+      lists.map((list) =>
+        list.id === todoListId
+          ? {
+              ...list,
+              todos: [...list.todos, { id: this.nextLocalId++, todo: text, isCompleted: false }],
+            }
+          : list,
+      ),
+    );
   }
 
-  updateTodo(todoListId: number, todoId: number): void {
-    const list = this.todoLists().find(list => list.id === todoListId);
-    const todo = list?.todos.find(todo => todo.id === todoId);
+  toggleTodo(todoListId: number, todoId: number): void {
+    const todo = this.todoListsSignal()
+      .find((list) => list.id === todoListId)
+      ?.todos.find((todo) => todo.id === todoId);
 
     if (!todo) return;
 
-    if (this.isLoggedIn()) {
-      this.http.patch<void>(`${this.url}/todo/${todoId}`, 
-        { todoListId, todo: todo.todo, isCompleted: !todo.isCompleted },
-        { headers: this.getHeaders() }
-      )
-      .subscribe(() => this.loadTodos());
+    const isCompleted = !todo.isCompleted;
+    this.setCompleted(todoListId, todoId, isCompleted);
 
-      return;
-    }
+    if (!this.authService.isLoggedIn()) return;
 
-    this.todoLists.update(lists => lists.map(list => {
-      if (list.id !== todoListId) return list;
-
-      return { ...list, todos: list.todos.map(todo => todo.id === todoId ? { ...todo, isCompleted: !todo.isCompleted } : todo) };
-    }));
+    this.http
+      .patch<void>(`${this.url}/todo/${todoId}`, { todoListId, todo: todo.todo, isCompleted })
+      .subscribe({
+        error: (error: HttpErrorResponse) => {
+          this.setCompleted(todoListId, todoId, !isCompleted);
+          this.handleError('Could not update the todo.')(error);
+        },
+      });
   }
 
   deleteTodoList(todoListId: number): void {
-    if (this.isLoggedIn()) {
-      this.http.delete<void>(`${this.url}/${todoListId}`, { headers: this.getHeaders() })
-       .subscribe(() => this.todoLists.update(lists => lists.filter(list => list.id !== todoListId)));
-
+    if (this.authService.isLoggedIn()) {
+      this.http.delete<void>(`${this.url}/${todoListId}`).subscribe({
+        next: () => this.removeList(todoListId),
+        error: this.handleError('Could not delete the list.'),
+      });
       return;
     }
 
-    this.todoLists.update(lists => lists.filter(list => list.id !== todoListId));
+    this.removeList(todoListId);
   }
 
   clearTodos(): void {
-    this.todoLists.set([]);
+    this.todoListsSignal.set([]);
+    this.errorSignal.set(null);
+  }
+
+  private setCompleted(todoListId: number, todoId: number, isCompleted: boolean): void {
+    this.todoListsSignal.update((lists) =>
+      lists.map((list) =>
+        list.id !== todoListId
+          ? list
+          : {
+              ...list,
+              todos: list.todos.map((todo) =>
+                todo.id === todoId ? { ...todo, isCompleted } : todo,
+              ),
+            },
+      ),
+    );
+  }
+
+  private removeList(todoListId: number): void {
+    this.todoListsSignal.update((lists) => lists.filter((list) => list.id !== todoListId));
+  }
+
+  private handleError(message: string) {
+    return (error: HttpErrorResponse): void => {
+      if (error.status === 401) return;
+      this.errorSignal.set(message);
+    };
   }
 }

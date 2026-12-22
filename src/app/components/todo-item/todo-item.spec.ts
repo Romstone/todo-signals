@@ -11,11 +11,22 @@ describe('TodoItem', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(TodoItem);
+    fixture.componentRef.setInput('todo', { id: 1, todo: 'Milk', isCompleted: false });
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('emits the todo id when the checkbox changes', () => {
+    let emitted: number | undefined;
+    component.isChecked.subscribe(id => emitted = id);
+
+    const checkbox: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    checkbox.click();
+
+    expect(emitted).toBe(1);
   });
 });

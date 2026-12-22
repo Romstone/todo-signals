@@ -2,7 +2,7 @@ export interface User {
   name: string;
 }
 
-export interface SignInDetails {
+export interface SignUpDetails {
   name: string;
   email: string;
   password: string;

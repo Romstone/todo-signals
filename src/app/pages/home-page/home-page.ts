@@ -1,63 +1,53 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Options } from '../../models/todo.models';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Options, ToDoList } from '../../models/todo.models';
 import { TodoList } from '../../components/todo-list/todo-list';
-import { CommonModule } from '@angular/common';
+import { KeyValuePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Auth } from '../../services/auth';
-import { User } from '../../services/user';
+import { AuthService } from '../../services/auth';
+import { UserService } from '../../services/user';
 import { Router } from '@angular/router';
-import { Todo } from '../../services/todo';
+import { TodoService } from '../../services/todo';
 
 @Component({
-  imports: [TodoList, CommonModule, FormsModule],
+  imports: [TodoList, KeyValuePipe, FormsModule],
   selector: 'app-home-page',
   styleUrl: './home-page.scss',
   templateUrl: './home-page.html',
 })
-export class HomePage implements OnInit {
-  private authService = inject(Auth);
-  private userService = inject(User);
-  private todoService = inject(Todo);
+export class HomePage {
+  private authService = inject(AuthService);
+  private userService = inject(UserService);
+  private todoService = inject(TodoService);
   private router = inject(Router);
 
+  isLoggedIn = this.authService.isLoggedIn;
   currentUserName = this.userService.currentUserName;
-  todoLists = this.todoService.todoLists;
+  error = this.todoService.error;
 
   options = Options;
   selectedOption = signal<Options>(Options.All);
   search = signal('');
-  isLoggedIn = signal(false);
 
   todoListsToShow = computed(() => {
-    if (this.search().length < 3) return this.todoLists();
+    const search = this.search().trim().toLowerCase();
+    const option = this.selectedOption();
 
-    return this.todoLists().filter(list =>
-      list.name.toLowerCase().includes(this.search().toLowerCase())
-    );
+    return this.todoService
+      .todoLists()
+      .filter(
+        (list) =>
+          (search.length < 3 || list.name.toLowerCase().includes(search)) &&
+          matchesOption(list, option),
+      );
   });
 
-  ngOnInit(): void {
-    this.isLoggedIn.set(Boolean(this.authService.getToken()));
-
-    if (this.authService.getToken()) {
-      this.userService.getCurrentUser();
-    } else {
-      this.currentUserName.set(null);
-    }
-
-    this.todoService.loadTodos();
-  }
-
   onAuthClick(): void {
-    if (!this.authService.getToken()) {
+    if (!this.isLoggedIn()) {
       this.router.navigate(['/login']);
       return;
     }
 
     this.authService.logout();
-    this.currentUserName.set(null);
-    this.todoService.clearTodos();
-    this.isLoggedIn.set(false);
   }
 
   onAddTodoClick(): void {
@@ -72,10 +62,25 @@ export class HomePage implements OnInit {
   }
 
   completeTodo(todoListId: number, todoId: number): void {
-    this.todoService.updateTodo(todoListId, todoId);
+    this.todoService.toggleTodo(todoListId, todoId);
   }
 
   deleteTodoList(todoListId: number): void {
     this.todoService.deleteTodoList(todoListId);
+  }
+}
+
+function isListCompleted(list: ToDoList): boolean {
+  return list.todos.length > 0 && list.todos.every((todo) => todo.isCompleted);
+}
+
+function matchesOption(list: ToDoList, option: Options): boolean {
+  switch (option) {
+    case Options.Completed:
+      return isListCompleted(list);
+    case Options.Incomplete:
+      return !isListCompleted(list);
+    default:
+      return true;
   }
 }

@@ -1,24 +1,27 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { effect, inject, Service, signal, untracked } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { Auth } from './auth';
+import { AuthService } from './auth';
 
 @Service()
-export class User {
-  currentUserName = signal<string | null>(null);
+export class UserService {
+  private http = inject(HttpClient);
+  private authService = inject(AuthService);
 
-  http = inject(HttpClient);
-  authService = inject(Auth);
+  private readonly currentUserNameSignal = signal<string | null>(null);
+  readonly currentUserName = this.currentUserNameSignal.asReadonly();
 
-  getCurrentUser(): void {
-    const token = this.authService.getToken();
-    if (!token) this.currentUserName.set(null);
+  constructor() {
+    effect(() => {
+      const isLoggedIn = this.authService.isLoggedIn();
+      untracked(() => (isLoggedIn ? this.loadCurrentUser() : this.currentUserNameSignal.set(null)));
+    });
+  }
 
-    this.http.get(`${environment.backEndUrl}/User`, { headers: { Authorization: `Bearer ${token}` }, responseType: 'text' })
-      .pipe(
-        tap(userName => this.currentUserName.set(userName))
-      )
-      .subscribe();
+  private loadCurrentUser(): void {
+    this.http.get(`${environment.backEndUrl}/User`, { responseType: 'text' }).subscribe({
+      next: (userName) => this.currentUserNameSignal.set(userName),
+      error: () => this.currentUserNameSignal.set(null),
+    });
   }
 }

@@ -3,7 +3,7 @@
         <input 
             type="checkbox"
             [checked]="todo().isCompleted"
-            (click)="onCheckboxClick()"
+            (change)="onCheckboxClick()"
         >
         <p>{{ todo().todo }}</p>
     </div>

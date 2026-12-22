@@ -13,5 +13,5 @@ export interface ToDoList {
 export enum Options {
   All = "All",
   Completed = "Completed",
-  Incompleted = "Incompleted"
+  Incomplete = "Incomplete"
 }

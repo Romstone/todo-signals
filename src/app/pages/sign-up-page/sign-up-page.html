@@ -1,8 +1,8 @@
 <form
-    [formGroup]="signinForm"
+    [formGroup]="signUpForm"
     (ngSubmit)="onSubmit()"
 >
-    <h1>Sign In</h1>
+    <h1>Sign Up</h1>
     <div class="input-field">
         <input 
             type="text"
@@ -39,10 +39,13 @@
             placeholder="Repeat your password"
             formControlName="confirmPassword"    
         >
-        @if(confirmPassword.touched && (confirmPassword.invalid || signinForm.errors?.['passwordMismatch'])) {
+        @if(confirmPassword.touched && (confirmPassword.invalid || signUpForm.errors?.['passwordMismatch'])) {
             <div class="invalid-message">{{invalidConfirmPasswordMessage()}}</div>
         }
     </div>
-    <button type="submit" [disabled]="!signinForm.valid">Sign In</button>
+    @if(serverError()) {
+        <div class="invalid-message server-error">{{serverError()}}</div>
+    }
+    <button type="submit" [disabled]="signUpForm.invalid || isSubmitting()">Sign Up</button>
     <a routerLink="/login">Already have an account?</a>
 </form>

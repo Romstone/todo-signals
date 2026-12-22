@@ -28,11 +28,14 @@
     </div>
   </div>
 
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
   <div class="todo-lists">
     @for (todoList of todoListsToShow(); track todoList.id) {
       <app-todo-list
         [todoList]="todoList"
-        [option]="selectedOption()"
         (newTodo)="addNewTodo($event, todoList.id)"
         (isChecked)="completeTodo(todoList.id, $event)"
         (deleteList)="deleteTodoList(todoList.id)"

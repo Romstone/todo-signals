@@ -23,6 +23,9 @@
             <div class="invalid-message">{{invalidPasswordMessage()}}</div>
         }
     </div>
-    <button type="submit" [disabled]="loginForm.invalid">Login</button>
-    <a routerLink="/sign-in">Don't have an account?</a>
+    @if(serverError()) {
+        <div class="invalid-message server-error">{{serverError()}}</div>
+    }
+    <button type="submit" [disabled]="loginForm.invalid || isSubmitting()">Login</button>
+    <a routerLink="/sign-up">Don't have an account?</a>
 </form>

@@ -11,6 +11,7 @@ describe('TodoList', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(TodoList);
+    fixture.componentRef.setInput('todoList', { id: 1, name: 'Shopping', todos: [] });
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
