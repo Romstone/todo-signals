@@ -57,12 +57,19 @@ describe('TodoService', () => {
       expect(service.todoLists().map(l => l.name)).toEqual(['Server list']);
     });
 
-    it('treats 404 (no lists yet) as an empty list', () => {
+    it('shows no lists and no error for a user without lists', () => {
       logIn();
-      backend.expectOne(url).flush('', { status: 404, statusText: 'Not Found' });
+      backend.expectOne(url).flush([]);
 
       expect(service.todoLists()).toEqual([]);
       expect(service.error()).toBeNull();
+    });
+
+    it('shows an error when loading the lists fails', () => {
+      logIn();
+      backend.expectOne(url).flush('', { status: 500, statusText: 'Server Error' });
+
+      expect(service.error()).toBe('Could not load your lists.');
     });
 
     it('rolls a toggle back when the server rejects it', () => {

@@ -33,14 +33,7 @@ export class TodoService {
         this.todoListsSignal.set(lists);
         this.errorSignal.set(null);
       },
-      error: (error: HttpErrorResponse) => {
-        if (error.status === 404) {
-          this.todoListsSignal.set([]);
-          this.errorSignal.set(null);
-          return;
-        }
-        this.handleError('Could not load your lists.')(error);
-      },
+      error: this.handleError('Could not load your lists.'),
     });
   }
 
