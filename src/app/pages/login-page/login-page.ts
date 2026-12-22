@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
+import { readApiErrors } from '../../services/api-errors';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -56,9 +57,7 @@ export class LoginPage {
       next: () => this.router.navigate(['/']),
       error: (error: HttpErrorResponse) => {
         this.isSubmitting.set(false);
-        this.serverError.set(error.status === 0
-          ? 'Cannot reach the server. Please try again later.'
-          : 'Wrong email or password.');
+        this.serverError.set(readApiErrors(error).join(' '));
       }
     });
   }

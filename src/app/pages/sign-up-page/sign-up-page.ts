@@ -10,6 +10,7 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
+import { readApiErrors } from '../../services/api-errors';
 
 @Component({
   imports: [RouterLink, ReactiveFormsModule],
@@ -51,7 +52,7 @@ export class SignUpPage {
   confirmPassword = this.signUpForm.controls.confirmPassword;
 
   isSubmitting = signal(false);
-  serverError = signal<string | null>(null);
+  serverErrors = signal<string[]>([]);
 
   invalidNameMessage(): string {
     const errors = this.name.errors;
@@ -104,17 +105,13 @@ export class SignUpPage {
     if (this.signUpForm.invalid || this.isSubmitting()) return;
 
     this.isSubmitting.set(true);
-    this.serverError.set(null);
+    this.serverErrors.set([]);
 
     this.authService.signUp(this.signUpForm.getRawValue()).subscribe({
       next: () => this.router.navigate(['/']),
       error: (error: HttpErrorResponse) => {
         this.isSubmitting.set(false);
-        this.serverError.set(
-          error.status === 0
-            ? 'Cannot reach the server. Please try again later.'
-            : 'Could not create the account. The email may already be in use.',
-        );
+        this.serverErrors.set(readApiErrors(error));
       },
     });
   }

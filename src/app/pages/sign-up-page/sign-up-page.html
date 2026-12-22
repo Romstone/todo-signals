@@ -43,8 +43,8 @@
             <div class="invalid-message">{{invalidConfirmPasswordMessage()}}</div>
         }
     </div>
-    @if(serverError()) {
-        <div class="invalid-message server-error">{{serverError()}}</div>
+    @for(message of serverErrors(); track message) {
+        <div class="invalid-message server-error">{{message}}</div>
     }
     <button type="submit" [disabled]="signUpForm.invalid || isSubmitting()">Sign Up</button>
     <a routerLink="/login">Already have an account?</a>
