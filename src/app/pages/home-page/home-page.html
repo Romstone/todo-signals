@@ -32,15 +32,22 @@
     <p class="error">{{ error() }}</p>
   }
 
-  <div class="todo-lists">
-    @for (todoList of todoListsToShow(); track todoList.id) {
+  <div class="board" #board [style.height.px]="boardHeight()">
+    @for (placed of todoListsToShow(); track placed.list.id) {
       <app-todo-list
-        [todoList]="todoList"
-        (newTodo)="addNewTodo($event, todoList.id)"
-        (isChecked)="completeTodo(todoList.id, $event)"
-        (deleteList)="deleteTodoList(todoList.id)"
-        (deleteTodo)="deleteTodo(todoList.id, $event)"
-        (appearanceChange)="changeAppearance(todoList.id, $event)"
+        class="board-item"
+        cdkDrag
+        cdkDragBoundary=".board"
+        [cdkDragFreeDragPosition]="placed.position"
+        [style.z-index]="placed.list.zIndex"
+        (cdkDragStarted)="bringToFront(placed.list.id)"
+        (cdkDragEnded)="onListDropped(placed.list.id, $event)"
+        [todoList]="placed.list"
+        (newTodo)="addNewTodo($event, placed.list.id)"
+        (isChecked)="completeTodo(placed.list.id, $event)"
+        (deleteList)="deleteTodoList(placed.list.id)"
+        (deleteTodo)="deleteTodo(placed.list.id, $event)"
+        (appearanceChange)="changeAppearance(placed.list.id, $event)"
       ></app-todo-list>
     }
   </div>

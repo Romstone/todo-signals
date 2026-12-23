@@ -36,6 +36,15 @@ export const LIST_FONT_SIZES = [10, 11, 12, 14, 16, 18, 20, 24] as const;
 
 export type ListAppearance = Pick<ToDoList, 'backgroundColor' | 'fontSize'>;
 
+export type ListPlacement = Pick<ToDoList, 'x' | 'y' | 'zIndex'>;
+
+export type ListSettings = ListAppearance & ListPlacement;
+
+export interface Position {
+  x: number,
+  y: number
+}
+
 export const DEFAULT_LIST_APPEARANCE: ListAppearance = {
   backgroundColor: LIST_BACKGROUND_COLORS[0],
   fontSize: 14,

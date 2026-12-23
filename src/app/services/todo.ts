@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { effect, inject, Service, signal, untracked } from '@angular/core';
 import { AuthService } from './auth';
 import { environment } from '../../environments/environment';
-import { DEFAULT_LIST_APPEARANCE, ListAppearance, ToDo, ToDoList } from '../models/todo.models';
+import { DEFAULT_LIST_APPEARANCE, ListSettings, Position, ToDo, ToDoList } from '../models/todo.models';
 
 @Service()
 export class TodoService {
@@ -37,9 +37,9 @@ export class TodoService {
     });
   }
 
-  addTodoList(name: string): void {
+  addTodoList(name: string, position: Position): void {
     if (this.authService.isLoggedIn()) {
-      this.http.post<ToDoList>(this.url, { name }).subscribe({
+      this.http.post<ToDoList>(this.url, { name, x: position.x, y: position.y }).subscribe({
         next: (createdList) => this.appendList(createdList),
         error: this.handleError('Could not add the list.'),
       });
@@ -51,8 +51,8 @@ export class TodoService {
       id: this.nextLocalId++,
       name,
       ...DEFAULT_LIST_APPEARANCE,
-      x: null,
-      y: null,
+      x: position.x,
+      y: position.y,
       zIndex: highestZIndex + 1,
       todos: [],
     });
@@ -92,14 +92,34 @@ export class TodoService {
       });
   }
 
-  updateListAppearance(todoListId: number, changes: Partial<ListAppearance>): void {
+  bringToFront(todoListId: number): void {
+    const lists = this.todoListsSignal();
+    const list = lists.find((list) => list.id === todoListId);
+    if (!list) return;
+
+    const highestOtherZIndex = Math.max(
+      0,
+      ...lists.filter((other) => other.id !== todoListId).map((other) => other.zIndex),
+    );
+    if (list.zIndex > highestOtherZIndex) return;
+
+    this.mergeIntoList(todoListId, { zIndex: highestOtherZIndex + 1 });
+  }
+
+  saveListPlacement(todoListId: number, position: Position): void {
     const list = this.todoListsSignal().find((list) => list.id === todoListId);
     if (!list) return;
 
-    const previous: Partial<ListAppearance> = {
-      backgroundColor: list.backgroundColor,
-      fontSize: list.fontSize,
-    };
+    this.updateList(todoListId, { x: position.x, y: position.y, zIndex: list.zIndex });
+  }
+
+  updateList(todoListId: number, changes: Partial<ListSettings>): void {
+    const list = this.todoListsSignal().find((list) => list.id === todoListId);
+    if (!list) return;
+
+    const previous = Object.fromEntries(
+      Object.keys(changes).map((key) => [key, list[key as keyof ListSettings]]),
+    ) as Partial<ListSettings>;
     this.mergeIntoList(todoListId, changes);
 
     if (!this.authService.isLoggedIn()) return;

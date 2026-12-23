@@ -26,7 +26,7 @@
   </div>
 
   <button type="button" (click)="onDeleteTodoListClick()">Delete List</button>
-  <h2>{{ todoList().name }}</h2>
+  <h2 cdkDragHandle>{{ todoList().name }}</h2>
 
   <ol>
     @for (todo of todoList().todos; track todo.id) {

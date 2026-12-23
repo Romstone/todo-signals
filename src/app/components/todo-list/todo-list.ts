@@ -1,9 +1,10 @@
 import { Component, computed, input, output } from '@angular/core';
+import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { LIST_BACKGROUND_COLORS, LIST_FONT_SIZES, ListAppearance, ToDoList } from '../../models/todo.models';
 import { TodoItem } from "../todo-item/todo-item";
 
 @Component({
-  imports: [TodoItem],
+  imports: [TodoItem, CdkDragHandle],
   selector: 'app-todo-list',
   styleUrl: './todo-list.scss',
   templateUrl: './todo-list.html',

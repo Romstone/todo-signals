@@ -6,6 +6,7 @@ import { AuthService } from './auth';
 import { environment } from '../../environments/environment';
 
 const url = `${environment.backEndUrl}/TodoList`;
+const origin = { x: 0, y: 0 };
 
 describe('TodoService', () => {
   let service: TodoService;
@@ -29,7 +30,7 @@ describe('TodoService', () => {
 
   describe('as a guest', () => {
     it('adds lists and todos in memory', () => {
-      service.addTodoList('Shopping');
+      service.addTodoList('Shopping', origin);
       const listId = service.todoLists()[0].id;
       service.addTodo(listId, 'Milk');
 
@@ -37,17 +38,39 @@ describe('TodoService', () => {
       backend.expectNone(() => true);
     });
 
-    it('gives new guest lists the default look and puts them on top', () => {
-      service.addTodoList('First');
-      service.addTodoList('Second');
+    it('gives new guest lists the default look, the given position, and puts them on top', () => {
+      service.addTodoList('First', { x: 300, y: 150 });
+      service.addTodoList('Second', origin);
 
       const [first, second] = service.todoLists();
-      expect(first).toMatchObject({ backgroundColor: '#FFFDF5', fontSize: 14, x: null, y: null, zIndex: 1 });
+      expect(first).toMatchObject({ backgroundColor: '#FFFDF5', fontSize: 14, x: 300, y: 150, zIndex: 1 });
       expect(second.zIndex).toBe(2);
     });
 
+    it('brings a list to the front only when another list is above or level with it', () => {
+      service.addTodoList('First', origin);
+      service.addTodoList('Second', origin);
+      const [first, second] = service.todoLists();
+
+      service.bringToFront(second.id);
+      expect(service.todoLists()[1].zIndex).toBe(2);
+
+      service.bringToFront(first.id);
+      expect(service.todoLists()[0].zIndex).toBe(3);
+    });
+
+    it('moves a guest list without calling the server', () => {
+      service.addTodoList('First', origin);
+      const listId = service.todoLists()[0].id;
+
+      service.saveListPlacement(listId, { x: 120, y: 80 });
+
+      expect(service.todoLists()[0]).toMatchObject({ x: 120, y: 80 });
+      backend.expectNone(() => true);
+    });
+
     it('toggles a todo', () => {
-      service.addTodoList('Shopping');
+      service.addTodoList('Shopping', origin);
       const listId = service.todoLists()[0].id;
       service.addTodo(listId, 'Milk');
       const todoId = service.todoLists()[0].todos[0].id;
@@ -57,17 +80,17 @@ describe('TodoService', () => {
     });
 
     it('changes a list\'s look without calling the server', () => {
-      service.addTodoList('Shopping');
+      service.addTodoList('Shopping', origin);
       const listId = service.todoLists()[0].id;
 
-      service.updateListAppearance(listId, { backgroundColor: '#FDE2E4', fontSize: 20 });
+      service.updateList(listId, { backgroundColor: '#FDE2E4', fontSize: 20 });
 
       expect(service.todoLists()[0]).toMatchObject({ backgroundColor: '#FDE2E4', fontSize: 20 });
       backend.expectNone(() => true);
     });
 
     it('deletes a todo without calling the server', () => {
-      service.addTodoList('Shopping');
+      service.addTodoList('Shopping', origin);
       const listId = service.todoLists()[0].id;
       service.addTodo(listId, 'Milk');
       service.addTodo(listId, 'Bread');
@@ -82,7 +105,7 @@ describe('TodoService', () => {
 
   describe('when logged in', () => {
     it('replaces guest lists with the server lists on login', () => {
-      service.addTodoList('Guest list');
+      service.addTodoList('Guest list', origin);
       logIn();
       backend.expectOne(url).flush([{ id: 7, name: 'Server list', todos: [] }]);
 
@@ -108,9 +131,9 @@ describe('TodoService', () => {
       logIn();
       backend.expectOne(url).flush([]);
 
-      service.addTodoList('Groceries');
+      service.addTodoList('Groceries', { x: 460, y: 200 });
       const create = backend.expectOne({ method: 'POST', url });
-      expect(create.request.body).toEqual({ name: 'Groceries' });
+      expect(create.request.body).toEqual({ name: 'Groceries', x: 460, y: 200 });
       create.flush({ id: 42, name: 'Groceries', todos: [] }, { status: 201, statusText: 'Created' });
 
       expect(service.todoLists()).toEqual([{ id: 42, name: 'Groceries', todos: [] }]);
@@ -177,7 +200,7 @@ describe('TodoService', () => {
       logIn();
       backend.expectOne(url).flush([{ id: 1, name: 'L', backgroundColor: '#FFFDF5', fontSize: 14, todos: [] }]);
 
-      service.updateListAppearance(1, { fontSize: 18 });
+      service.updateList(1, { fontSize: 18 });
       expect(service.todoLists()[0].fontSize).toBe(18);
 
       const patch = backend.expectOne({ method: 'PATCH', url: `${url}/1` });
@@ -190,10 +213,36 @@ describe('TodoService', () => {
       logIn();
       backend.expectOne(url).flush([{ id: 1, name: 'L', backgroundColor: '#FFFDF5', fontSize: 14, todos: [] }]);
 
-      service.updateListAppearance(1, { backgroundColor: '#D6EAF8' });
+      service.updateList(1, { backgroundColor: '#D6EAF8' });
       backend.expectOne(`${url}/1`).flush('', { status: 500, statusText: 'Server Error' });
 
       expect(service.todoLists()[0]).toMatchObject({ backgroundColor: '#FFFDF5', fontSize: 14 });
+      expect(service.error()).toBe('Could not save the list settings.');
+    });
+
+    it('saves the drop position together with the z-index in one request', () => {
+      logIn();
+      backend.expectOne(url).flush([
+        { id: 1, name: 'A', x: 0, y: 0, zIndex: 1, todos: [] },
+        { id: 2, name: 'B', x: 400, y: 0, zIndex: 2, todos: [] },
+      ]);
+
+      service.bringToFront(1);
+      service.saveListPlacement(1, { x: 250, y: 90 });
+
+      const patch = backend.expectOne({ method: 'PATCH', url: `${url}/1` });
+      expect(patch.request.body).toEqual({ x: 250, y: 90, zIndex: 3 });
+      patch.flush({ id: 1, name: 'A', x: 250, y: 90, zIndex: 3, todos: [] });
+    });
+
+    it('moves the list back when saving the position fails', () => {
+      logIn();
+      backend.expectOne(url).flush([{ id: 1, name: 'A', x: 10, y: 20, zIndex: 1, todos: [] }]);
+
+      service.saveListPlacement(1, { x: 250, y: 90 });
+      backend.expectOne(`${url}/1`).flush('', { status: 500, statusText: 'Server Error' });
+
+      expect(service.todoLists()[0]).toMatchObject({ x: 10, y: 20 });
       expect(service.error()).toBe('Could not save the list settings.');
     });
 
