@@ -1,9 +1,16 @@
 <div
   class="container"
   [class.completed]="isCompleted()"
+  [style.--paper]="todoList().backgroundColor"
   [style.background-color]="todoList().backgroundColor"
   [style.font-size.px]="todoList().fontSize"
 >
+  <div class="spiral">
+    @for (ring of spiralRings; track $index) {
+      <span></span>
+    }
+  </div>
+
   <div class="list-options">
     <div class="color-dots">
       @for (color of backgroundColors; track color) {
@@ -23,9 +30,10 @@
         <option [value]="size" [selected]="size === todoList().fontSize">{{ size }}</option>
       }
     </select>
+
+    <button type="button" class="delete-list" (click)="onDeleteTodoListClick()">Delete</button>
   </div>
 
-  <button type="button" (click)="onDeleteTodoListClick()">Delete List</button>
   <h2 cdkDragHandle>{{ todoList().name }}</h2>
 
   <ol>
@@ -38,5 +46,5 @@
     }
   </ol>
 
-  <button type="button" (click)="onNewTodoClick()">New Todo</button>
+  <button type="button" class="new-todo" (click)="onNewTodoClick()">+ New todo</button>
 </div>

@@ -1,35 +1,37 @@
 li {
-  margin-bottom: 10px;
+  padding: 0.25em 0;
 }
 
 .container {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.6em;
 
   input {
-    width: 18px;
-    height: 18px;
+    width: 1em;
+    height: 1em;
+    margin: 0;
+    accent-color: #2f6b45;
     cursor: pointer;
   }
 
   p {
+    flex: 1;
     margin: 0;
     line-height: 1.4;
   }
 
   input:checked + p {
-    color: #888;
     text-decoration: line-through;
+    opacity: 0.55;
   }
 
   .delete-todo {
-    margin-left: auto;
-    padding: 0 6px;
+    padding: 0 4px;
     border: none;
     background: none;
-    color: #999;
-    font-size: 18px;
+    color: rgba(0, 0, 0, 0.35);
+    font-size: 1em;
     line-height: 1;
     cursor: pointer;
 

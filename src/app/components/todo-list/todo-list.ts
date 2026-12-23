@@ -20,6 +20,7 @@ export class TodoList {
 
   backgroundColors = LIST_BACKGROUND_COLORS;
   fontSizes = LIST_FONT_SIZES;
+  spiralRings = Array.from({ length: 11 });
 
   isCompleted = computed(() => {
     const todos = this.todoList().todos;

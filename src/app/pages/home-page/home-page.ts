@@ -9,7 +9,7 @@ import { UserService } from '../../services/user';
 import { Router } from '@angular/router';
 import { TodoService } from '../../services/todo';
 
-const LIST_WIDTH = 354;
+const LIST_WIDTH = 356;
 const LIST_HEIGHT = 300;
 const BOARD_ROOM_BELOW = 600;
 
