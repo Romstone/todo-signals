@@ -72,6 +72,36 @@ describe('TodoService', () => {
       expect(service.error()).toBe('Could not load your lists.');
     });
 
+    it('adds the list the server created, without reloading', () => {
+      logIn();
+      backend.expectOne(url).flush([]);
+
+      service.addTodoList('Groceries');
+      const create = backend.expectOne({ method: 'POST', url });
+      expect(create.request.body).toEqual({ name: 'Groceries' });
+      create.flush({ id: 42, name: 'Groceries', todos: [] }, { status: 201, statusText: 'Created' });
+
+      expect(service.todoLists()).toEqual([{ id: 42, name: 'Groceries', todos: [] }]);
+      backend.verify();
+    });
+
+    it('adds the todo the server created to the right list, without reloading', () => {
+      logIn();
+      backend.expectOne(url).flush([
+        { id: 1, name: 'A', todos: [] },
+        { id: 2, name: 'B', todos: [] },
+      ]);
+
+      service.addTodo(2, 'Milk');
+      backend
+        .expectOne({ method: 'POST', url: `${url}/todo` })
+        .flush({ id: 9, todo: 'Milk', isCompleted: false }, { status: 201, statusText: 'Created' });
+
+      expect(service.todoLists()[0].todos).toEqual([]);
+      expect(service.todoLists()[1].todos).toEqual([{ id: 9, todo: 'Milk', isCompleted: false }]);
+      backend.verify();
+    });
+
     it('rolls a toggle back when the server rejects it', () => {
       logIn();
       backend.expectOne(url).flush([{ id: 1, name: 'L', todos: [{ id: 2, todo: 'T', isCompleted: false }] }]);

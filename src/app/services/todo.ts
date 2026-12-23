@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { effect, inject, Service, signal, untracked } from '@angular/core';
 import { AuthService } from './auth';
 import { environment } from '../../environments/environment';
-import { ToDoList } from '../models/todo.models';
+import { ToDo, ToDoList } from '../models/todo.models';
 
 @Service()
 export class TodoService {
@@ -39,35 +39,26 @@ export class TodoService {
 
   addTodoList(name: string): void {
     if (this.authService.isLoggedIn()) {
-      this.http.post<boolean>(this.url, { name }).subscribe({
-        next: () => this.loadTodos(),
+      this.http.post<ToDoList>(this.url, { name }).subscribe({
+        next: (createdList) => this.appendList(createdList),
         error: this.handleError('Could not add the list.'),
       });
       return;
     }
 
-    this.todoListsSignal.update((lists) => [...lists, { id: this.nextLocalId++, name, todos: [] }]);
+    this.appendList({ id: this.nextLocalId++, name, todos: [] });
   }
 
   addTodo(todoListId: number, text: string): void {
     if (this.authService.isLoggedIn()) {
-      this.http.post<boolean>(`${this.url}/todo`, { todoListId, todo: text }).subscribe({
-        next: () => this.loadTodos(),
+      this.http.post<ToDo>(`${this.url}/todo`, { todoListId, todo: text }).subscribe({
+        next: (createdTodo) => this.appendTodo(todoListId, createdTodo),
         error: this.handleError('Could not add the todo.'),
       });
       return;
     }
 
-    this.todoListsSignal.update((lists) =>
-      lists.map((list) =>
-        list.id === todoListId
-          ? {
-              ...list,
-              todos: [...list.todos, { id: this.nextLocalId++, todo: text, isCompleted: false }],
-            }
-          : list,
-      ),
-    );
+    this.appendTodo(todoListId, { id: this.nextLocalId++, todo: text, isCompleted: false });
   }
 
   toggleTodo(todoListId: number, todoId: number): void {
@@ -121,6 +112,16 @@ export class TodoService {
               ),
             },
       ),
+    );
+  }
+
+  private appendList(list: ToDoList): void {
+    this.todoListsSignal.update((lists) => [...lists, list]);
+  }
+
+  private appendTodo(todoListId: number, todo: ToDo): void {
+    this.todoListsSignal.update((lists) =>
+      lists.map((list) => (list.id === todoListId ? { ...list, todos: [...list.todos, todo] } : list)),
     );
   }
 
