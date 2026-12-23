@@ -68,6 +68,10 @@ export class HomePage {
   deleteTodoList(todoListId: number): void {
     this.todoService.deleteTodoList(todoListId);
   }
+
+  deleteTodo(todoListId: number, todoId: number): void {
+    this.todoService.deleteTodo(todoListId, todoId);
+  }
 }
 
 function isListCompleted(list: ToDoList): boolean {

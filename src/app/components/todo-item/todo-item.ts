@@ -10,8 +10,13 @@ import { ToDo } from '../../models/todo.models';
 export class TodoItem {
   todo = input.required<ToDo>();
   isChecked = output<number>();
+  deleteTodo = output<number>();
 
   onCheckboxClick(): void {
     this.isChecked.emit(this.todo().id);
+  }
+
+  onDeleteClick(): void {
+    this.deleteTodo.emit(this.todo().id);
   }
 }

@@ -14,6 +14,7 @@ export class TodoList {
   newTodo = output<string>();
   isChecked = output<number>();
   deleteList = output<void>();
+  deleteTodo = output<number>();
 
   isCompleted = computed(() => {
     const todos = this.todoList().todos;
@@ -34,5 +35,9 @@ export class TodoList {
 
   onDeleteTodoListClick(): void {
     this.deleteList.emit();
+  }
+
+  onDeleteTodoClick(todoId: number): void {
+    this.deleteTodo.emit(todoId);
   }
 }

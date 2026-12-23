@@ -22,4 +22,19 @@ li {
     color: #888;
     text-decoration: line-through;
   }
+
+  .delete-todo {
+    margin-left: auto;
+    padding: 0 6px;
+    border: none;
+    background: none;
+    color: #999;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      color: #c00;
+    }
+  }
 }

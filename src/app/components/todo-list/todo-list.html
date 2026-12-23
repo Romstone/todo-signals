@@ -10,6 +10,7 @@
       <app-todo-item
         [todo]="todo"
         (isChecked)="onCheckboxClick($event)"
+        (deleteTodo)="onDeleteTodoClick($event)"
       ></app-todo-item>
     }
   </ol>

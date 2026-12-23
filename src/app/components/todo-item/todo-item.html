@@ -1,10 +1,16 @@
 <li>
     <div class="container">
-        <input 
+        <input
             type="checkbox"
             [checked]="todo().isCompleted"
             (change)="onCheckboxClick()"
         >
         <p>{{ todo().todo }}</p>
+        <button
+            type="button"
+            class="delete-todo"
+            title="Delete todo"
+            (click)="onDeleteClick()"
+        >×</button>
     </div>
 </li>

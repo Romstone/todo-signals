@@ -29,4 +29,14 @@ describe('TodoItem', () => {
 
     expect(emitted).toBe(1);
   });
+
+  it('emits the todo id when the delete button is clicked', () => {
+    let emitted: number | undefined;
+    component.deleteTodo.subscribe(id => emitted = id);
+
+    const deleteButton: HTMLButtonElement = fixture.nativeElement.querySelector('.delete-todo');
+    deleteButton.click();
+
+    expect(emitted).toBe(1);
+  });
 });

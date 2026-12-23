@@ -104,6 +104,18 @@ export class TodoService {
     this.removeList(todoListId);
   }
 
+  deleteTodo(todoListId: number, todoId: number): void {
+    if (this.authService.isLoggedIn()) {
+      this.http.delete<void>(`${this.url}/todo/${todoId}`).subscribe({
+        next: () => this.removeTodo(todoListId, todoId),
+        error: this.handleError('Could not delete the todo.'),
+      });
+      return;
+    }
+
+    this.removeTodo(todoListId, todoId);
+  }
+
   clearTodos(): void {
     this.todoListsSignal.set([]);
     this.errorSignal.set(null);
@@ -136,6 +148,14 @@ export class TodoService {
 
   private removeList(todoListId: number): void {
     this.todoListsSignal.update((lists) => lists.filter((list) => list.id !== todoListId));
+  }
+
+  private removeTodo(todoListId: number, todoId: number): void {
+    this.todoListsSignal.update((lists) =>
+      lists.map((list) =>
+        list.id === todoListId ? { ...list, todos: list.todos.filter((todo) => todo.id !== todoId) } : list,
+      ),
+    );
   }
 
   private handleError(message: string) {

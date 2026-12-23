@@ -39,6 +39,7 @@
         (newTodo)="addNewTodo($event, todoList.id)"
         (isChecked)="completeTodo(todoList.id, $event)"
         (deleteList)="deleteTodoList(todoList.id)"
+        (deleteTodo)="deleteTodo(todoList.id, $event)"
       ></app-todo-list>
     }
   </div>

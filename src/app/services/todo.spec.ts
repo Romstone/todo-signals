@@ -55,6 +55,19 @@ describe('TodoService', () => {
       service.toggleTodo(listId, todoId);
       expect(service.todoLists()[0].todos[0].isCompleted).toBe(true);
     });
+
+    it('deletes a todo without calling the server', () => {
+      service.addTodoList('Shopping');
+      const listId = service.todoLists()[0].id;
+      service.addTodo(listId, 'Milk');
+      service.addTodo(listId, 'Bread');
+      const milkId = service.todoLists()[0].todos[0].id;
+
+      service.deleteTodo(listId, milkId);
+
+      expect(service.todoLists()[0].todos.map(t => t.todo)).toEqual(['Bread']);
+      backend.expectNone(() => true);
+    });
   });
 
   describe('when logged in', () => {
@@ -124,6 +137,30 @@ describe('TodoService', () => {
       patch.flush('', { status: 500, statusText: 'Server Error' });
       expect(service.todoLists()[0].todos[0].isCompleted).toBe(false);
       expect(service.error()).not.toBeNull();
+    });
+
+    it('removes a todo once the server deletes it', () => {
+      logIn();
+      backend.expectOne(url).flush([
+        { id: 1, name: 'L', todos: [{ id: 2, todo: 'Milk', isCompleted: false }, { id: 3, todo: 'Bread', isCompleted: false }] },
+      ]);
+
+      service.deleteTodo(1, 2);
+      expect(service.todoLists()[0].todos.length).toBe(2);
+
+      backend.expectOne({ method: 'DELETE', url: `${url}/todo/2` }).flush(null, { status: 204, statusText: 'No Content' });
+      expect(service.todoLists()[0].todos.map(t => t.todo)).toEqual(['Bread']);
+    });
+
+    it('keeps the todo and shows an error when deleting fails', () => {
+      logIn();
+      backend.expectOne(url).flush([{ id: 1, name: 'L', todos: [{ id: 2, todo: 'Milk', isCompleted: false }] }]);
+
+      service.deleteTodo(1, 2);
+      backend.expectOne(`${url}/todo/2`).flush('', { status: 500, statusText: 'Server Error' });
+
+      expect(service.todoLists()[0].todos.length).toBe(1);
+      expect(service.error()).toBe('Could not delete the todo.');
     });
 
     it('clears the lists on logout', () => {
