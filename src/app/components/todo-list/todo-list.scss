@@ -43,6 +43,11 @@
   }
 }
 
+.container h2:active,
+:host(.cdk-drag-dragging) .container h2 {
+  cursor: grabbing;
+}
+
 .completed h2 {
   background: linear-gradient(to top, rgba(60, 170, 90, 0.4) 40%, transparent 40%);
 }
