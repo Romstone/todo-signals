@@ -46,5 +46,14 @@
     }
   </ol>
 
-  <button type="button" class="new-todo" (click)="onNewTodoClick()">+ New todo</button>
+  <button type="button" class="new-todo" (click)="newTodoDialog.open()">+ New todo</button>
+
+  <app-text-prompt-dialog
+    #newTodoDialog
+    [heading]="'New todo in ' + todoList().name"
+    placeholder="What needs doing?"
+    confirmLabel="Add todo"
+    [maxLength]="500"
+    (submitted)="onNewTodo($event)"
+  />
 </div>

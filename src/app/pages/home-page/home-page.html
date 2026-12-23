@@ -15,7 +15,7 @@
         }
       </select>
 
-      <button (click)="onAddTodoClick()">Add ToDo List</button>
+      <button (click)="newListDialog.open()">Add ToDo List</button>
     </div>
     
     <div class="auth-controls">
@@ -27,6 +27,15 @@
       }
     </div>
   </div>
+
+  <app-text-prompt-dialog
+    #newListDialog
+    heading="New list"
+    placeholder="List name, e.g. Groceries"
+    confirmLabel="Add list"
+    [maxLength]="100"
+    (submitted)="addTodoList($event)"
+  />
 
   @if (error()) {
     <p class="error">{{ error() }}</p>

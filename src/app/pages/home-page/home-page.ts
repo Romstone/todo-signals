@@ -2,6 +2,7 @@ import { Component, computed, ElementRef, inject, signal, viewChild } from '@ang
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
 import { ListAppearance, Options, Position, ToDoList } from '../../models/todo.models';
 import { TodoList } from '../../components/todo-list/todo-list';
+import { TextPromptDialog } from '../../components/text-prompt-dialog/text-prompt-dialog';
 import { KeyValuePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth';
@@ -14,7 +15,7 @@ const LIST_HEIGHT = 300;
 const BOARD_ROOM_BELOW = 600;
 
 @Component({
-  imports: [TodoList, KeyValuePipe, FormsModule, CdkDrag],
+  imports: [TodoList, KeyValuePipe, FormsModule, CdkDrag, TextPromptDialog],
   selector: 'app-home-page',
   styleUrl: './home-page.scss',
   templateUrl: './home-page.html',
@@ -61,11 +62,8 @@ export class HomePage {
     this.authService.logout();
   }
 
-  onAddTodoClick(): void {
-    const name = prompt('Name your todo list!');
-    if (!name?.trim()) return;
-
-    this.todoService.addTodoList(name.trim(), this.centerOfScreen());
+  addTodoList(name: string): void {
+    this.todoService.addTodoList(name, this.centerOfScreen());
   }
 
   addNewTodo(text: string, todoListId: number): void {

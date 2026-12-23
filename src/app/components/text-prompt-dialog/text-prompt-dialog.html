@@ -1,0 +1,23 @@
+<dialog #dialog (mousedown)="onMouseDown($event)" (click)="onClick($event)">
+  <form class="card" (submit)="onSubmit($event)">
+    <h2>{{ heading() }}</h2>
+
+    <input
+      type="text"
+      autofocus
+      [formControl]="text"
+      [placeholder]="placeholder()"
+      [attr.maxlength]="maxLength()"
+      (input)="showEmptyError.set(false)"
+    >
+
+    @if (showEmptyError()) {
+      <p class="error">Please write something first.</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="cancel" (click)="close()">Cancel</button>
+      <button type="submit" class="confirm">{{ confirmLabel() }}</button>
+    </div>
+  </form>
+</dialog>

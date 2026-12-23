@@ -2,9 +2,10 @@ import { Component, computed, input, output } from '@angular/core';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { LIST_BACKGROUND_COLORS, LIST_FONT_SIZES, ListAppearance, ToDoList } from '../../models/todo.models';
 import { TodoItem } from "../todo-item/todo-item";
+import { TextPromptDialog } from '../text-prompt-dialog/text-prompt-dialog';
 
 @Component({
-  imports: [TodoItem, CdkDragHandle],
+  imports: [TodoItem, CdkDragHandle, TextPromptDialog],
   selector: 'app-todo-list',
   styleUrl: './todo-list.scss',
   templateUrl: './todo-list.html',
@@ -27,12 +28,8 @@ export class TodoList {
     return todos.length > 0 && todos.every(todo => todo.isCompleted);
   });
 
-  onNewTodoClick(): void {
-    const newTodo = prompt('What task you wanna add?');
-
-    if (!newTodo?.trim()) return;
-
-    this.newTodo.emit(newTodo.trim());
+  onNewTodo(text: string): void {
+    this.newTodo.emit(text);
   }
 
   onCheckboxClick(todoId: number): void {
