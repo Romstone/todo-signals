@@ -56,6 +56,16 @@ describe('TodoService', () => {
       expect(service.todoLists()[0].todos[0].isCompleted).toBe(true);
     });
 
+    it('changes a list\'s look without calling the server', () => {
+      service.addTodoList('Shopping');
+      const listId = service.todoLists()[0].id;
+
+      service.updateListAppearance(listId, { backgroundColor: '#FDE2E4', fontSize: 20 });
+
+      expect(service.todoLists()[0]).toMatchObject({ backgroundColor: '#FDE2E4', fontSize: 20 });
+      backend.expectNone(() => true);
+    });
+
     it('deletes a todo without calling the server', () => {
       service.addTodoList('Shopping');
       const listId = service.todoLists()[0].id;
@@ -161,6 +171,30 @@ describe('TodoService', () => {
 
       expect(service.todoLists()[0].todos.length).toBe(1);
       expect(service.error()).toBe('Could not delete the todo.');
+    });
+
+    it('changes the look right away and sends only what changed', () => {
+      logIn();
+      backend.expectOne(url).flush([{ id: 1, name: 'L', backgroundColor: '#FFFDF5', fontSize: 14, todos: [] }]);
+
+      service.updateListAppearance(1, { fontSize: 18 });
+      expect(service.todoLists()[0].fontSize).toBe(18);
+
+      const patch = backend.expectOne({ method: 'PATCH', url: `${url}/1` });
+      expect(patch.request.body).toEqual({ fontSize: 18 });
+      patch.flush({ id: 1, name: 'L', backgroundColor: '#FFFDF5', fontSize: 18, todos: [] });
+      expect(service.error()).toBeNull();
+    });
+
+    it('puts the old look back when saving fails', () => {
+      logIn();
+      backend.expectOne(url).flush([{ id: 1, name: 'L', backgroundColor: '#FFFDF5', fontSize: 14, todos: [] }]);
+
+      service.updateListAppearance(1, { backgroundColor: '#D6EAF8' });
+      backend.expectOne(`${url}/1`).flush('', { status: 500, statusText: 'Server Error' });
+
+      expect(service.todoLists()[0]).toMatchObject({ backgroundColor: '#FFFDF5', fontSize: 14 });
+      expect(service.error()).toBe('Could not save the list settings.');
     });
 
     it('clears the lists on logout', () => {

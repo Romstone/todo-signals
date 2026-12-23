@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Options, ToDoList } from '../../models/todo.models';
+import { ListAppearance, Options, ToDoList } from '../../models/todo.models';
 import { TodoList } from '../../components/todo-list/todo-list';
 import { KeyValuePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -71,6 +71,10 @@ export class HomePage {
 
   deleteTodo(todoListId: number, todoId: number): void {
     this.todoService.deleteTodo(todoListId, todoId);
+  }
+
+  changeAppearance(todoListId: number, changes: Partial<ListAppearance>): void {
+    this.todoService.updateListAppearance(todoListId, changes);
   }
 }
 

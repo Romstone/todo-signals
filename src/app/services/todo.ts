@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { effect, inject, Service, signal, untracked } from '@angular/core';
 import { AuthService } from './auth';
 import { environment } from '../../environments/environment';
-import { DEFAULT_LIST_APPEARANCE, ToDo, ToDoList } from '../models/todo.models';
+import { DEFAULT_LIST_APPEARANCE, ListAppearance, ToDo, ToDoList } from '../models/todo.models';
 
 @Service()
 export class TodoService {
@@ -92,6 +92,26 @@ export class TodoService {
       });
   }
 
+  updateListAppearance(todoListId: number, changes: Partial<ListAppearance>): void {
+    const list = this.todoListsSignal().find((list) => list.id === todoListId);
+    if (!list) return;
+
+    const previous: Partial<ListAppearance> = {
+      backgroundColor: list.backgroundColor,
+      fontSize: list.fontSize,
+    };
+    this.mergeIntoList(todoListId, changes);
+
+    if (!this.authService.isLoggedIn()) return;
+
+    this.http.patch<ToDoList>(`${this.url}/${todoListId}`, changes).subscribe({
+      error: (error: HttpErrorResponse) => {
+        this.mergeIntoList(todoListId, previous);
+        this.handleError('Could not save the list settings.')(error);
+      },
+    });
+  }
+
   deleteTodoList(todoListId: number): void {
     if (this.authService.isLoggedIn()) {
       this.http.delete<void>(`${this.url}/${todoListId}`).subscribe({
@@ -133,6 +153,12 @@ export class TodoService {
               ),
             },
       ),
+    );
+  }
+
+  private mergeIntoList(todoListId: number, changes: Partial<ToDoList>): void {
+    this.todoListsSignal.update((lists) =>
+      lists.map((list) => (list.id === todoListId ? { ...list, ...changes } : list)),
     );
   }
 

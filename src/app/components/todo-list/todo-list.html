@@ -1,7 +1,30 @@
 <div
   class="container"
   [class.completed]="isCompleted()"
+  [style.background-color]="todoList().backgroundColor"
+  [style.font-size.px]="todoList().fontSize"
 >
+  <div class="list-options">
+    <div class="color-dots">
+      @for (color of backgroundColors; track color) {
+        <input
+          type="radio"
+          [name]="'list-color-' + todoList().id"
+          [value]="color"
+          [checked]="color === todoList().backgroundColor"
+          [style.background-color]="color"
+          (change)="onColorChange(color)"
+        >
+      }
+    </div>
+
+    <select (change)="onFontSizeChange($event)">
+      @for (size of fontSizes; track size) {
+        <option [value]="size" [selected]="size === todoList().fontSize">{{ size }}</option>
+      }
+    </select>
+  </div>
+
   <button type="button" (click)="onDeleteTodoListClick()">Delete List</button>
   <h2>{{ todoList().name }}</h2>
 

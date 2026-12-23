@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { ToDoList } from '../../models/todo.models';
+import { LIST_BACKGROUND_COLORS, LIST_FONT_SIZES, ListAppearance, ToDoList } from '../../models/todo.models';
 import { TodoItem } from "../todo-item/todo-item";
 
 @Component({
@@ -15,6 +15,10 @@ export class TodoList {
   isChecked = output<number>();
   deleteList = output<void>();
   deleteTodo = output<number>();
+  appearanceChange = output<Partial<ListAppearance>>();
+
+  backgroundColors = LIST_BACKGROUND_COLORS;
+  fontSizes = LIST_FONT_SIZES;
 
   isCompleted = computed(() => {
     const todos = this.todoList().todos;
@@ -39,5 +43,14 @@ export class TodoList {
 
   onDeleteTodoClick(todoId: number): void {
     this.deleteTodo.emit(todoId);
+  }
+
+  onColorChange(backgroundColor: string): void {
+    this.appearanceChange.emit({ backgroundColor });
+  }
+
+  onFontSizeChange(event: Event): void {
+    const fontSize = Number((event.target as HTMLSelectElement).value);
+    this.appearanceChange.emit({ fontSize });
   }
 }

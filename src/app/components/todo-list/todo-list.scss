@@ -20,6 +20,54 @@
   }
 }
 
+.list-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+
+  select {
+    height: 26px;
+    padding: 0 4px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: white;
+    font-size: 13px;
+    cursor: pointer;
+  }
+}
+
+.color-dots {
+  display: flex;
+  gap: 6px;
+
+  input {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:hover {
+      transform: scale(1.15);
+    }
+
+    &:checked {
+      outline: 2px solid #222;
+      outline-offset: 2px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #4a90d9;
+      outline-offset: 2px;
+    }
+  }
+}
+
 .completed {
   border-color: green;
 }

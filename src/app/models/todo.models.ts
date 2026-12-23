@@ -34,7 +34,9 @@ export const LIST_BACKGROUND_COLORS = [
 
 export const LIST_FONT_SIZES = [10, 11, 12, 14, 16, 18, 20, 24] as const;
 
-export const DEFAULT_LIST_APPEARANCE = {
+export type ListAppearance = Pick<ToDoList, 'backgroundColor' | 'fontSize'>;
+
+export const DEFAULT_LIST_APPEARANCE: ListAppearance = {
   backgroundColor: LIST_BACKGROUND_COLORS[0],
   fontSize: 14,
 };
