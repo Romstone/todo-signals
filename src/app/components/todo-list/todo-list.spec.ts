@@ -11,8 +11,8 @@ describe('TodoList', () => {
     name: 'Shopping',
     backgroundColor: '#FFFDF5',
     fontSize: 14,
-    x: null,
-    y: null,
+    x: 0,
+    y: 0,
     zIndex: 1,
     todos: [],
   };

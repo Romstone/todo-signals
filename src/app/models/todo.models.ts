@@ -9,8 +9,8 @@ export interface ToDoList {
   name: string,
   backgroundColor: string,
   fontSize: number,
-  x: number | null,
-  y: number | null,
+  x: number,
+  y: number,
   zIndex: number,
   todos: ToDo[],
 }
