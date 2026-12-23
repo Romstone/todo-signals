@@ -37,6 +37,15 @@ describe('TodoService', () => {
       backend.expectNone(() => true);
     });
 
+    it('gives new guest lists the default look and puts them on top', () => {
+      service.addTodoList('First');
+      service.addTodoList('Second');
+
+      const [first, second] = service.todoLists();
+      expect(first).toMatchObject({ backgroundColor: '#FFFDF5', fontSize: 14, x: null, y: null, zIndex: 1 });
+      expect(second.zIndex).toBe(2);
+    });
+
     it('toggles a todo', () => {
       service.addTodoList('Shopping');
       const listId = service.todoLists()[0].id;
@@ -109,7 +118,10 @@ describe('TodoService', () => {
       service.toggleTodo(1, 2);
       expect(service.todoLists()[0].todos[0].isCompleted).toBe(true);
 
-      backend.expectOne(`${url}/todo/2`).flush('', { status: 500, statusText: 'Server Error' });
+      const patch = backend.expectOne(`${url}/todo/2`);
+      expect(patch.request.method).toBe('PATCH');
+      expect(patch.request.body).toEqual({ isCompleted: true });
+      patch.flush('', { status: 500, statusText: 'Server Error' });
       expect(service.todoLists()[0].todos[0].isCompleted).toBe(false);
       expect(service.error()).not.toBeNull();
     });

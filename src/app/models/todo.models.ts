@@ -7,6 +7,11 @@ export interface ToDo {
 export interface ToDoList {
   id: number,
   name: string,
+  backgroundColor: string,
+  fontSize: number,
+  x: number | null,
+  y: number | null,
+  zIndex: number,
   todos: ToDo[],
 }
 
@@ -15,3 +20,21 @@ export enum Options {
   Completed = "Completed",
   Incomplete = "Incomplete"
 }
+
+export const LIST_BACKGROUND_COLORS = [
+  '#FFFDF5',
+  '#FFF4C2',
+  '#FFE5CC',
+  '#FDE2E4',
+  '#E8DFF5',
+  '#D6EAF8',
+  '#E2F0CB',
+  '#ECECEC',
+] as const;
+
+export const LIST_FONT_SIZES = [10, 11, 12, 14, 16, 18, 20, 24] as const;
+
+export const DEFAULT_LIST_APPEARANCE = {
+  backgroundColor: LIST_BACKGROUND_COLORS[0],
+  fontSize: 14,
+};

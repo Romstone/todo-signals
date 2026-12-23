@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { effect, inject, Service, signal, untracked } from '@angular/core';
 import { AuthService } from './auth';
 import { environment } from '../../environments/environment';
-import { ToDo, ToDoList } from '../models/todo.models';
+import { DEFAULT_LIST_APPEARANCE, ToDo, ToDoList } from '../models/todo.models';
 
 @Service()
 export class TodoService {
@@ -46,7 +46,16 @@ export class TodoService {
       return;
     }
 
-    this.appendList({ id: this.nextLocalId++, name, todos: [] });
+    const highestZIndex = Math.max(0, ...this.todoListsSignal().map((list) => list.zIndex));
+    this.appendList({
+      id: this.nextLocalId++,
+      name,
+      ...DEFAULT_LIST_APPEARANCE,
+      x: null,
+      y: null,
+      zIndex: highestZIndex + 1,
+      todos: [],
+    });
   }
 
   addTodo(todoListId: number, text: string): void {
@@ -74,7 +83,7 @@ export class TodoService {
     if (!this.authService.isLoggedIn()) return;
 
     this.http
-      .patch<void>(`${this.url}/todo/${todoId}`, { todoListId, todo: todo.todo, isCompleted })
+      .patch<ToDo>(`${this.url}/todo/${todoId}`, { isCompleted })
       .subscribe({
         error: (error: HttpErrorResponse) => {
           this.setCompleted(todoListId, todoId, !isCompleted);
